@@ -1,6 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
+import ControlPanel from './components/ControlPanel';
 
 function App() {
+  const [sensorData, setSensorData] = useState({
+    water_type: 'freshwater',
+    temperature_celsius: 28.0,
+    ph_level: 7.0,
+    dissolved_oxygen_mgL: 6.0,
+    ammonia_ppm: 0.0,
+    tds_ppm: 250,
+    salinity_ppt: 30
+  });
+
   return (
     <div className="min-h-screen bg-water-50 p-4 md:p-6 lg:p-8 flex flex-col">
       {/* Header */}
@@ -21,15 +32,7 @@ function App() {
         
         {/* Left: Simulator Panel */}
         <section className="lg:col-span-3 flex flex-col gap-6">
-          <div className="glass-panel p-6 flex-1 flex flex-col">
-            <h2 className="text-lg font-bold text-water-800 mb-4 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-water-500"></span>
-              Environment Controls
-            </h2>
-            <div className="flex-1 flex flex-col items-center justify-center text-water-400/50">
-              <p className="text-sm">Simulator controls will appear here</p>
-            </div>
-          </div>
+          <ControlPanel sensorData={sensorData} setSensorData={setSensorData} />
         </section>
 
         {/* Center: Dashboard */}
