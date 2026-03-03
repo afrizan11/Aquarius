@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ControlPanel from './components/ControlPanel';
 import Dashboard from './components/Dashboard';
+import AIPanel from './components/AIPanel';
 
 function App() {
   const [sensorData, setSensorData] = useState({
@@ -74,31 +75,7 @@ function App() {
 
         {/* Right: AI Panel */}
         <section className="lg:col-span-3 flex flex-col gap-6">
-          <div className="glass-panel p-6 flex-1 flex flex-col relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-water-400 via-nature-400 to-water-400"></div>
-            
-            <h2 className="text-lg font-bold text-water-800 mb-4 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
-              AI Assistant
-            </h2>
-            
-            <div className="flex-1 bg-white/50 rounded-2xl p-4 mb-4 text-sm text-water-700 flex flex-col gap-3">
-              <div className="bg-white p-3 rounded-xl rounded-tl-none shadow-sm inline-block self-start border border-water-100">
-                Hi! I'm monitoring the aquarium. The water parameters look great today.
-              </div>
-            </div>
-            
-            <div className="relative">
-              <input 
-                type="text" 
-                placeholder="Ask about the aquarium..." 
-                className="w-full bg-white/80 border border-water-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-water-400 focus:border-transparent placeholder:text-water-300 transition-all shadow-sm"
-              />
-              <button className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-water-500 text-white flex items-center justify-center hover:bg-water-600 transition-colors">
-                ↑
-              </button>
-            </div>
-          </div>
+          <AIPanel sensorData={sensorData} />
         </section>
         
       </main>
