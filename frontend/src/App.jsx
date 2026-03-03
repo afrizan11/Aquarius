@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ControlPanel from './components/ControlPanel';
+import Dashboard from './components/Dashboard';
 
 function App() {
   const [sensorData, setSensorData] = useState({
@@ -11,6 +12,37 @@ function App() {
     tds_ppm: 250,
     salinity_ppt: 30
   });
+
+  const [historyData, setHistoryData] = useState([]);
+
+  // Generate rolling history data
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setHistoryData(prev => {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        
+        // Add some tiny noise to make the chart look alive even if controls aren't moving
+        const noiseAmmonia = (Math.random() - 0.5) * 0.05;
+        const noiseTds = (Math.random() - 0.5) * 5;
+
+        const newPoint = {
+          time: timeStr,
+          ammonia: Math.max(0, sensorData.ammonia_ppm + noiseAmmonia),
+          tds: Math.max(0, sensorData.tds_ppm + noiseTds)
+        };
+
+        const nextHistory = [...prev, newPoint];
+        // Keep last 30 points (approx 1 minute if every 2s)
+        if (nextHistory.length > 30) {
+          nextHistory.shift();
+        }
+        return nextHistory;
+      });
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [sensorData.ammonia_ppm, sensorData.tds_ppm]);
 
   return (
     <div className="min-h-screen bg-water-50 p-4 md:p-6 lg:p-8 flex flex-col">
@@ -37,34 +69,7 @@ function App() {
 
         {/* Center: Dashboard */}
         <section className="lg:col-span-6 flex flex-col gap-6">
-          {/* Main Visual/Stats */}
-          <div className="glass-panel p-6 flex-1 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-water-300/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4"></div>
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-nature-300/10 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4"></div>
-            
-            <h2 className="text-lg font-bold text-water-800 mb-4 relative z-10 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-nature-500"></span>
-              Live Dashboard
-            </h2>
-            
-            <div className="grid grid-cols-2 gap-4 relative z-10">
-              {/* Temp Widget Placeholder */}
-              <div className="bg-white/60 p-4 rounded-2xl border border-white/50 shadow-sm flex flex-col">
-                <span className="text-sm font-medium text-water-600 mb-1">Temperature</span>
-                <span className="text-3xl font-display font-bold text-water-900">24.5°C</span>
-              </div>
-              
-              {/* pH Widget Placeholder */}
-              <div className="bg-white/60 p-4 rounded-2xl border border-white/50 shadow-sm flex flex-col">
-                <span className="text-sm font-medium text-water-600 mb-1">pH Level</span>
-                <span className="text-3xl font-display font-bold text-water-900">7.2</span>
-              </div>
-            </div>
-            
-            <div className="mt-6 flex-1 bg-white/40 rounded-2xl border border-white/50 flex items-center justify-center text-water-400/50">
-              <p className="text-sm">Charts and visualizations</p>
-            </div>
-          </div>
+          <Dashboard sensorData={sensorData} historyData={historyData} />
         </section>
 
         {/* Right: AI Panel */}
