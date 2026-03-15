@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flowchart Deteksi Anomali & WQI</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; padding: 20px; background-color: #ffffff;}
+        .canvas {
+            position: relative;
+            width: 500px;
+            height: 750px;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        .box {
+            position: absolute;
+            border: 2px solid #374151;
+            background: #ffffff;
+            font-size: 13px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            padding: 8px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+        .box b { color: #111827; margin-bottom: 2px; font-size: 13px; }
+        .pill { border-radius: 50px; background-color: #e5e7eb; }
+        .decision { border-radius: 0; transform: rotate(45deg); width: 80px; height: 80px; }
+        .decision-content { transform: rotate(-45deg); font-weight: bold; font-size: 12px; }
+        .label { position: absolute; font-size: 11px; font-weight: bold; opacity: 0.8; background:#fff; z-index:5; padding: 0 2px;}
+        .title { position: absolute; top: 15px; width: 100%; text-align: center; font-weight: bold; font-size: 15px; color: #374151; }
+        svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="canvas">
+    <div class="title">Alur Proses Logika Edge WQI & Failsafe</div>
+    
+    <svg>
+        <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#374151" />
+            </marker>
+        </defs>
+        
+        <line x1="250" y1="90" x2="250" y2="120" stroke="#374151" stroke-width="2" marker-end="url(#arrow)" />
+        <line x1="250" y1="170" x2="250" y2="202" stroke="#374151" stroke-width="2" marker-end="url(#arrow)" />
+        <line x1="250" y1="284" x2="250" y2="330" stroke="#374151" stroke-width="2" marker-end="url(#arrow)" />
+        
+        <!-- Y/N Anomali -->
+        <line x1="290" y1="243" x2="380" y2="243" stroke="#374151" stroke-width="2" marker-end="url(#arrow)" /> <!-- YA -->
+        <line x1="380" y1="273" x2="380" y2="310" stroke="#374151" stroke-width="2" marker-end="url(#arrow)" /> <!-- Drop Noise -->
+        
+        <line x1="250" y1="380" x2="250" y2="422" stroke="#374151" stroke-width="2" marker-end="url(#arrow)" />
+
+        <!-- Amonia/WQI Kritis? -->
+        <line x1="210" y1="463" x2="130" y2="463" stroke="#374151" stroke-width="2" marker-end="url(#arrow)" /> <!-- YA -->
+        <line x1="130" y1="493" x2="130" y2="520" stroke="#374151" stroke-width="2" marker-end="url(#arrow)" /> <!-- Relay On -->
+        
+        <!-- Lanjut Publish MQTT -->
+        <line x1="250" y1="504" x2="250" y2="560" stroke="#374151" stroke-width="2" marker-end="url(#arrow)" />
+        <line x1="130" y1="570" x2="130" y2="585" stroke="#374151" stroke-width="2" />
+        <line x1="130" y1="585" x2="240" y2="585" stroke="#374151" stroke-width="2" marker-end="url(#arrow)" />
+
+        <line x1="250" y1="610" x2="250" y2="660" stroke="#374151" stroke-width="2" marker-end="url(#arrow)" />
+    </svg>
+
+    <div class="box pill" style="left: 200px; top: 50px; width: 100px; height: 40px;">Mulai (Loop)</div>
+    
+    <div class="box" style="left: 170px; top: 120px; width: 160px; height: 50px;">Pembacaan Raw Data 5 Sensor (TDS, pH, Suhu, Amonia, Turbiditas)</div>
+    
+    <div class="box decision" style="left: 210px; top: 203px;">
+        <div class="decision-content">Deteksi<br>Anomali /<br>Outlier?</div>
+    </div>
+    <div class="label" style="left: 320px; top: 228px;">Ya (Spike)</div>
+    <div class="label" style="left: 255px; top: 295px;">Tidak Valid</div>
+    
+    <div class="box" style="left: 330px; top: 310px; width: 100px; height: 40px; background:#fecaca; border-color:#ef4444;">Abaikan Data (Drop Noise)</div>
+    
+    <div class="box" style="left: 160px; top: 330px; width: 180px; height: 50px; background:#d1fae5;">Perhitungan WQI (Metode Penalty per Parameter)</div>
+
+    <div class="box decision" style="left: 210px; top: 423px;">
+        <div class="decision-content">Status WQI<br>Bahaya / Kritis?</div>
+    </div>
+    <div class="label" style="left: 160px; top: 445px;">Ya</div>
+    <div class="label" style="left: 255px; top: 520px;">Aman</div>
+    
+    <div class="box" style="left: 70px; top: 520px; width: 120px; height: 50px; background:#fef08a; border-color:#ca8a04;">Aktifkan Relay & Pompa (Failsafe Lokal)</div>
+
+    <div class="box" style="left: 160px; top: 560px; width: 180px; height: 50px;">Publish MQTT Payload ke Topic `aquarium/telemetry`</div>
+
+    <div class="box pill" style="left: 200px; top: 660px; width: 100px; height: 40px;">Selesai (Delay)</div>
+
+</div>
+
+</body>
+</html>

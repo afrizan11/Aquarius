@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skema Rangkaian Hardware ESP32</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Verdana, sans-serif; display: flex; justify-content: center; padding: 20px; background-color: #f8fafc;}
+        .canvas {
+            position: relative;
+            width: 900px;
+            height: 550px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            overflow: hidden;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .component {
+            position: absolute;
+            background: #ffffff;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        .esp32 { left: 350px; top: 150px; width: 200px; height: 250px; background: #1e293b; color: #fff; border-color: #0f172a;}
+        .esp32-chip { width: 80px; height: 80px; background: #334155; border-radius: 4px; margin-bottom: 20px; display:flex; align-items:center; justify-content:center; font-size: 10px; color:#94a3b8;}
+        .esp-title { font-weight: bold; font-size: 18px; }
+        
+        .sensor { width: 120px; height: 60px; font-weight: bold; font-size: 14px; text-align: center; }
+        .sensor.temp { left: 40px; top: 40px; border-color: #0284c7; background: #e0f2fe; }
+        .sensor.ph { left: 40px; top: 140px; border-color: #0284c7; background: #e0f2fe; }
+        .sensor.tds { left: 40px; top: 240px; border-color: #0284c7; background: #e0f2fe; }
+        .sensor.turbidity { left: 40px; top: 340px; border-color: #0284c7; background: #e0f2fe; }
+        .sensor.ammonia { left: 40px; top: 440px; border-color: #ca8a04; background: #fef08a; }
+
+        .actuator { width: 120px; height: 60px; font-weight: bold; font-size: 14px; text-align: center; }
+        .actuator.relay { left: 740px; top: 150px; border-color: #059669; background: #d1fae5; }
+        .actuator.buzzer { left: 740px; top: 250px; border-color: #dc2626; background: #fee2e2; }
+        .actuator.oled { left: 740px; top: 350px; border-color: #4f46e5; background: #e0e7ff; }
+
+        .app-title { position: absolute; top: 15px; left: 0; width: 100%; text-align: center; font-size: 18px; font-weight: bold; color: #334155; z-index: 20; background: rgba(255,255,255,0.9); padding: 5px 0;}
+        
+        svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+        
+        .pin-label { font-size: 11px; font-weight: bold; fill: #334155; }
+    </style>
+</head>
+<body>
+<div class="canvas">
+    <div class="app-title">Wiring Diagram (Skema Rangkaian) Hardware IoT</div>
+    <svg>
+        <defs>
+            <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5">
+                <circle cx="5" cy="5" r="3" fill="#334155" />
+            </marker>
+        </defs>
+
+        <!-- Wires Mapping -->
+        
+        <!-- Temp to ESP -->
+        <path d="M 160 70 C 250 70, 250 180, 350 180" fill="none" stroke="#eab308" stroke-width="2" marker-start="url(#dot)" />
+        <text x="305" y="173" class="pin-label">GPIO 4</text>
+        
+        <!-- pH to ESP -->
+        <path d="M 160 170 C 250 170, 250 210, 350 210" fill="none" stroke="#2563eb" stroke-width="2" marker-start="url(#dot)" />
+        <text x="305" y="203" class="pin-label">GPIO 35</text>
+
+        <!-- TDS to ESP -->
+        <path d="M 160 270 C 250 270, 250 250, 350 250" fill="none" stroke="#2563eb" stroke-width="2" marker-start="url(#dot)" />
+        <text x="305" y="243" class="pin-label">GPIO 34</text>
+
+        <!-- Turbidity to ESP -->
+        <path d="M 160 370 C 250 370, 250 290, 350 290" fill="none" stroke="#2563eb" stroke-width="2" marker-start="url(#dot)" />
+        <text x="305" y="283" class="pin-label">GPIO 32</text>
+
+        <!-- Ammonia to ESP -->
+        <path d="M 160 470 C 250 470, 250 330, 350 330" fill="none" stroke="#2563eb" stroke-width="2" marker-start="url(#dot)" />
+        <text x="305" y="323" class="pin-label">GPIO 33</text>
+
+        <!-- ESP to Relay -->
+        <path d="M 550 180 C 650 180, 650 180, 740 180" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#dot)" />
+        <text x="560" y="175" class="pin-label">GPIO 26</text>
+
+        <!-- ESP to Buzzer -->
+        <path d="M 550 280 C 650 280, 650 280, 740 280" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#dot)" />
+        <text x="560" y="275" class="pin-label">GPIO 27</text>
+
+        <!-- ESP to OLED -->
+        <path d="M 550 370 C 650 370, 650 380, 740 380" fill="none" stroke="#0ea5e9" stroke-width="2" marker-end="url(#dot)" />
+        <text x="560" y="365" class="pin-label">SDA/SCL</text>
+    </svg>
+
+    <!-- Components -->
+    <div class="component esp32">
+        <div class="esp32-chip">Wi-Fi / BT</div>
+        <div class="esp-title">ESP32</div>
+        <div style="font-size: 12px; margin-top:10px; color:#cbd5e1;">(Microcontroller)</div>
+    </div>
+
+    <!-- Inputs -->
+    <div class="component sensor temp">DS18B20<br><span style="font-size:10px;font-weight:normal;">Sensor Suhu</span></div>
+    <div class="component sensor ph">SEN0161<br><span style="font-size:10px;font-weight:normal;">Sensor pH</span></div>
+    <div class="component sensor tds">SEN0244<br><span style="font-size:10px;font-weight:normal;">Sensor TDS</span></div>
+    <div class="component sensor turbidity">DFRobot<br><span style="font-size:10px;font-weight:normal;">Sensor Turbiditas</span></div>
+    <div class="component sensor ammonia">MQ-135<br><span style="font-size:10px;font-weight:normal;">Sensor Amonia</span></div>
+
+    <!-- Outputs -->
+    <div class="component actuator relay">Relay Module<br><span style="font-size:10px;font-weight:normal;">Pompa (Water Pump)</span></div>
+    <div class="component actuator buzzer">Active Buzzer<br><span style="font-size:10px;font-weight:normal;">Sirine Peringatan</span></div>
+    <div class="component actuator oled">OLED 0.96"<br><span style="font-size:10px;font-weight:normal;">Display Lokal</span></div>
+
+</div>
+</body>
+</html>

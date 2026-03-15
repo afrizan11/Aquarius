@@ -15,10 +15,10 @@ const GaugeMeter = ({ value, min = 0, max = 100, label, unit, color = '#3b82f6' 
   const dashoffset = circumference - (percentage * circumference);
 
   return (
-    <div className="flex flex-col items-center justify-center p-4 bg-white/60 rounded-2xl border border-white/50 shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
-      <div className="absolute -top-10 -right-10 w-24 h-24 bg-white/40 rounded-full blur-xl"></div>
+    <div className="flex flex-col items-center justify-center p-4 bg-white/60 dark:bg-slate-800/60 rounded-2xl border border-white/50 dark:border-slate-700/50 shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+      <div className="absolute -top-10 -right-10 w-24 h-24 bg-white/40 dark:bg-slate-700/40 rounded-full blur-xl"></div>
       
-      <span className="text-sm font-medium text-water-600 mb-3 z-10">{label}</span>
+      <span className="text-sm font-medium text-water-600 dark:text-water-400 mb-3 z-10">{label}</span>
       
       <div className="relative flex items-end justify-center z-10" style={{ width: '100%', maxWidth: '140px', aspectRatio: '2/1' }}>
         <svg
@@ -29,7 +29,8 @@ const GaugeMeter = ({ value, min = 0, max = 100, label, unit, color = '#3b82f6' 
           <path
             d="M 10 70 A 60 60 0 0 1 130 70"
             fill="none"
-            stroke="#e5e7eb"
+            stroke="currentColor"
+            className="text-gray-200 dark:text-slate-700"
             strokeWidth={strokeWidth}
             strokeLinecap="round"
           />
@@ -49,10 +50,10 @@ const GaugeMeter = ({ value, min = 0, max = 100, label, unit, color = '#3b82f6' 
         
         {/* Value Overlay */}
         <div className="absolute bottom-0 left-0 right-0 flex flex-col items-center justify-end pointer-events-none pb-0">
-          <span className="text-2xl font-display font-bold text-water-900 leading-none" style={{ color: color }}>
+          <span className="text-2xl font-display font-bold leading-none" style={{ color: color }}>
             {value.toFixed(1)}
           </span>
-          <span className="text-xs font-medium text-water-500 mt-1">{unit}</span>
+          <span className="text-xs font-medium text-water-500 dark:text-slate-400 mt-1">{unit}</span>
         </div>
       </div>
     </div>

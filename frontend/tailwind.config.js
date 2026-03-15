@@ -4,6 +4,7 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -51,6 +52,7 @@ export default {
       boxShadow: {
         'soft': '0 10px 40px -10px rgba(14,165,233,0.1)',
         'glass': '0 8px 32px 0 rgba(14, 165, 233, 0.15)',
+        'glass-dark': '0 8px 32px 0 rgba(0, 0, 0, 0.3)',
       },
       borderRadius: {
         'xl': '1rem',

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "author": "AquaSim",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-ds18b20", "id": "temp", "top": -150, "left": -300, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "ph_sim", "top": 0, "left": -300, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "tds_sim", "top": 150, "left": -300, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "ammonia_sim", "top": 250, "left": -300, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "turbidity_sim", "top": 350, "left": -300, "attrs": {} },
+    { "type": "wokwi-relay-module", "id": "relay", "top": -100, "left": 250, "attrs": {} },
+    { "type": "wokwi-led", "id": "led_warn", "top": 100, "left": 250, "attrs": { "color": "red" } },
+    { "type": "wokwi-resistor", "id": "r_led", "top": 140, "left": 250, "attrs": { "value": "220" } },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": 200, "left": 250, "attrs": {} },
+    { "type": "wokwi-resistor", "id": "r_pullup", "top": -150, "left": -180, "attrs": { "value": "4700" } },
+    { "type": "wokwi-text", "id": "label_ph", "top": -30, "left": -300, "attrs": { "text": "pH Sensor" } },
+    { "type": "wokwi-text", "id": "label_tds", "top": 120, "left": -300, "attrs": { "text": "TDS / EC Sensor" } },
+    { "type": "wokwi-text", "id": "label_ammonia", "top": 220, "left": -300, "attrs": { "text": "Amonia (MQ-135)" } },
+    { "type": "wokwi-text", "id": "label_turbidity", "top": 320, "left": -300, "attrs": { "text": "Turbidity (SEN0189)" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    
+    [ "esp:4", "temp:DQ", "green", [ "v0", "h-150" ] ],
+    [ "esp:3V3", "temp:VCC", "red", [ "v-50", "h-250" ] ],
+    [ "esp:GND.1", "temp:GND", "black", [ "v-30", "h-250" ] ],
+    [ "temp:VCC", "r_pullup:1", "red", [] ],
+    [ "temp:DQ", "r_pullup:2", "green", [] ],
+
+    [ "esp:3V3", "ph_sim:VCC", "red", [ "v-50", "h-250" ] ],
+    [ "esp:GND.1", "ph_sim:GND", "black", [ "v-30", "h-250" ] ],
+    [ "esp:34", "ph_sim:SIG", "blue", [ "v0", "h-200" ] ],
+
+    [ "esp:3V3", "tds_sim:VCC", "red", [ "v-50", "h-250", "v150" ] ],
+    [ "esp:GND.1", "tds_sim:GND", "black", [ "v-30", "h-250", "v150" ] ],
+    [ "esp:35", "tds_sim:SIG", "orange", [ "v0", "h-200" ] ],
+
+    [ "esp:3V3", "ammonia_sim:VCC", "red", [ "v-50", "h-250", "v250" ] ],
+    [ "esp:GND.1", "ammonia_sim:GND", "black", [ "v-30", "h-250", "v250" ] ],
+    [ "esp:32", "ammonia_sim:SIG", "magenta", [ "v0", "h-200" ] ],
+
+    [ "esp:3V3", "turbidity_sim:VCC", "red", [ "v-50", "h-250", "v350" ] ],
+    [ "esp:GND.1", "turbidity_sim:GND", "black", [ "v-30", "h-250", "v350" ] ],
+    [ "esp:33", "turbidity_sim:SIG", "cyan", [ "v0", "h-200" ] ],
+
+    [ "esp:2", "relay:IN", "purple", [ "v0", "h100" ] ],
+    [ "esp:5V", "relay:VCC", "red", [ "v0", "h100" ] ],
+    [ "esp:GND.2", "relay:GND", "black", [ "v0", "h100" ] ],
+
+    [ "esp:5", "led_warn:A", "yellow", [ "v0", "h100" ] ],
+    [ "led_warn:C", "r_led:1", "black", [] ],
+    [ "r_led:2", "esp:GND.2", "black", [ "v0", "h-50" ] ],
+
+    [ "esp:18", "buzzer:2", "orange", [ "v0", "h150" ] ],
+    [ "buzzer:1", "esp:GND.2", "black", [ "v0", "h-50" ] ]
+  ],
+  "dependencies": {}
+}
