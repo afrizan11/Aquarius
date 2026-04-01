@@ -54,7 +54,7 @@
 | 📡 **Terminal MQTT Live** | Visualisasi paket JSON mentah dari broker MQTT secara langsung |
 | 📋 **Event Logger** | Riwayat kronologis insiden, alarm, dan aksi pompa terstruktur |
 | 💾 **Export CSV** | Unduh data histori sensor ke format CSV untuk analisis lanjutan |
-| 🖥️ **Simulasi Hardware** | Modal interaktif beranimasi menampilkan skema rangkaian ESP32 virtual |
+| 🖥️ **Dual Mode Telemetri** | Mendukung data dari Hardware ESP32 asli (Real Mode) dan slider kontrol UI (Simulation Mode) |
 
 ---
 
@@ -145,6 +145,38 @@ sequenceDiagram
         ⚛️->>⚛️: Render Panel "Pakar Ekosistem Virtual"
     end
 ```
+
+---
+
+## 🔌 Skema Hardware (Wiring Diagram)
+
+Jika Anda ingin merakit hardware fisik ESP32, ikuti skema koneksi pin (GPIO) berikut:
+
+| Sensor / Modul | Pin ESP32 (Default) | Fungsi | Protokol Komunikasi |
+|:---|:---:|:---|:---:|
+| **DS18B20** | `GPIO 4` | Suhu Air | 1-Wire (Butuh Resistor Pull-up 4.7k) |
+| **SEN0161 (pH)** | `GPIO 34` | pH Air | Analog (ADC) |
+| **SEN0244 (TDS)** | `GPIO 35` | Salinitas & Mineral | Analog (ADC) |
+| **Turbidity Sensor** | `GPIO 32` | Kekeruhan Air | Analog (ADC) |
+| **MQ-135** | `GPIO 33` | Kadar Amonia | Analog (ADC) |
+| **Relay Pompa** | `GPIO 25` | Kendali Sirkulasi | Digital Out |
+| **Relay Aerator** | `GPIO 26` | Kendali Oksigen | Digital Out |
+
+*Catatan: Anda dapat melihat skema Wiring visual interaktif langsung di Dashboard dengan menekan tombol "Lihat Skema Perangkat".*
+
+---
+
+## ⚙️ Variabel Lingkungan (.env)
+
+Buat file `.env` di folder `/backend` dengan isian berikut:
+
+| Variabel | Keterangan | Default / Contoh |
+|:---|:---|:---|
+| `GEMINI_API_KEY` | API Key dari Google AI Studio (Wajib) | `AIzaSy...` |
+| `PORT` | Port backend berjalan | `3001` |
+| `GEMINI_PROXY_URL` | URL Cloudflare Worker (Untuk Geo-bypass) | `https://proxy.workers.dev` |
+
+> 🔑 **Pro Tip:** Karena kita mempublikasi repo ini, file `.env` sudah aman masuk ke dalam `.gitignore` sehingga API Key milik Anda tidak akan terekspos ke GitHub.
 
 ---
 
@@ -293,6 +325,20 @@ graph LR
 
 ---
 
+## 🔒 Aspek Keamanan & Batasan (Security & Limitations)
+
+Sistem ini dirancang sebagai *Proof of Concept (PoC)* untuk kebutuhan akademik (UTS), dengan mempertimbangkan beberapa aspek keamanan dasar:
+
+1. **AI API Key Protection:** API Key Google Gemini disimpan aman di server backend (melalui `.env`), **tidak pernah diekspos** ke sisi client (Frontend).
+2. **Geo-Restriction Bypass:** Akses ke model Gemini di-routing melalui **Cloudflare Workers** sebagai *Forward Proxy*, sehingga IP VPS tidak ditolak oleh Google. Worker ini bersifat *passthrough* dan tidak menyimpan credential.
+3. **Data Transport:** Komunikasi antara Frontend dan Backend sudah dilindungi enkripsi **HTTPS/WSS** via Cloudflare/Caddy.
+
+> **⚠️ Batasan (Known Limitations):**
+> 1. **Public MQTT:** Komunikasi Telemetri dari ESP32 saat ini diasumsikan menggunakan broker publik (seperti `test.mosquitto.org`) pada port 1883 tanpa autentikasi TLS. Di *production* sesungguhnya, disarankan menggunakan private broker dengan autentikasi *username/password* dan TLS (Port 8883).
+> 2. **Tanpa Rate-Limiting:** Endpoint `/api/analyze` belum dilengkapi mekanisme *Rate Limiting*. Pengguna publik dapat menguras kuota gratis API Gemini jika melakukan *spam request*.
+
+---
+
 ## 🚀 Deployment (Production)
 
 Sistem ini sudah di-deploy dan dapat diakses publik.
@@ -365,7 +411,8 @@ bun run dev          # atau: npm run dev
 
 ### 4️⃣ Buka Dashboard
 
-Akses **http://localhost:5173** di browser. Dashboard akan langsung menampilkan data sensor simulasi!
+Akses **http://localhost:5173** di browser. 
+> ℹ️ **Catatan:** Dashboard secara default berjalan dalam mode **Simulasi (Mock Data)** sehingga Anda bisa mencoba berbagai skenario tanpa hardware fisik dengan menggeser slider. Untuk menyambungkan ke ESP32 fisik, klik toggle *"Real Hardware"* pada panel di sebelah kanan atas.
 
 ```mermaid
 graph LR
@@ -412,7 +459,7 @@ smart-aquarium-iot/
 │   │       ├── Dashboard.jsx       # Panel utama: Gauge, Chart, Events
 │   │       ├── ControlPanel.jsx    # Slider sensor & toggle kontrol
 │   │       ├── AIPanel.jsx         # Panel asisten AI Cloud
-│   │       ├── HardwareSimulation.jsx  # Modal skema ESP32 animasi
+│   │       ├── HardwareSimulation.jsx  # Modal skema ESP32 (Diagram Wiring)
 │   │       ├── TrendChart.jsx      # Line chart Recharts
 │   │       ├── GaugeMeter.jsx      # Gauge meter komponen
 │   │       └── CustomSlider.jsx    # Slider input kustom
