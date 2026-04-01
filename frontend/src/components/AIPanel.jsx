@@ -14,7 +14,7 @@ function AIPanel({ sensorData, anomaly, wqi, historyData }) {
     // Don't clear analysis so UI doesn't jump, just show loading state on button
 
     try {
-      const response = await fetch('http://localhost:3001/api/analyze', {
+      const response = await fetch('/api/analyze', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

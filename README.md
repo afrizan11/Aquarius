@@ -77,11 +77,13 @@ graph TB
 
     subgraph "📡 Transport Layer"
         MQTT[☁️ MQTT Broker<br/>WebSocket Bridge]
+        CF[🌐 Cloudflare<br/>Reverse Proxy + SSL]
     end
 
     subgraph "🖥️ Application Layer"
-        FE[⚛️ React Dashboard<br/>Digital Twin]
-        BE[🟢 Node.js Backend<br/>API Wrapper]
+        FE[⚛️ React Dashboard<br/>Frontend]
+        BE[🟢 Bun Backend<br/>REST API (PM2)]
+        PROXY[🚀 CF Workers<br/>Gemini Proxy Bypass]
     end
 
     subgraph "🧠 Cognitive Layer"
@@ -92,13 +94,17 @@ graph TB
     MCU -->|Failsafe Trigger| R & BZ
     MCU -->|Publish JSON| MQTT
     MQTT -->|WebSocket Stream| FE
-    FE -->|POST /api/analyze| BE
-    BE -->|Prompt + Context| AI
-    AI -->|JSON Response| BE
+    FE -->|HTTPS POST| CF
+    CF -->|Reverse Proxy| BE
+    BE -->|Proxy Request| PROXY
+    PROXY -->|Forward (Bypass Geo)| AI
+    AI -->|JSON Response| PROXY
+    PROXY -->|Forward Result| BE
     BE -->|Forward Result| FE
 
     style MCU fill:#1e40af,color:#fff,stroke:#3b82f6,stroke-width:2px
-    style MQTT fill:#7c3aed,color:#fff,stroke:#a78bfa,stroke-width:2px
+    style CF fill:#f59e0b,color:#000,stroke:#fbbf24,stroke-width:2px
+    style PROXY fill:#f59e0b,color:#000,stroke:#fbbf24,stroke-width:2px
     style FE fill:#0891b2,color:#fff,stroke:#22d3ee,stroke-width:2px
     style BE fill:#16a34a,color:#fff,stroke:#4ade80,stroke-width:2px
     style AI fill:#9333ea,color:#fff,stroke:#c084fc,stroke-width:2px
@@ -177,15 +183,15 @@ sequenceDiagram
 </td>
 <td align="center" width="25%">
 
-### 🟢 Backend
+### 🟢 Backend & Cloud
 | Teknologi | Peran |
 |:--|:--|
-| **Node.js** | Runtime |
-| **Express 5** | Framework |
-| **Google GenAI SDK** | Gemini API |
-| **CORS** | Middleware |
-| **dotenv** | Env Config |
-| **Bun** | Package Manager |
+| **Bun** | Fast Runtime |
+| **Express 5** | REST Framework |
+| **PM2** | Process Manager |
+| **Caddy** | Reverse Proxy |
+| **Cloudflare** | DNS & SSL |
+| **CF Workers** | Gemini Proxy |
 
 </td>
 <td align="center" width="25%">
@@ -195,9 +201,9 @@ sequenceDiagram
 |:--|:--|
 | **MQTT** | Pub/Sub Telemetri |
 | **WebSocket** | Real-time UI |
-| **Gemini 3.1** | LLM / AI |
+| **Gemini 3.1** | Flash Lite Model |
 | **REST API** | Backend Route |
-| **JSON** | Data Format |
+| **HTTPS** | Secure Comm. |
 
 </td>
 </tr>
@@ -287,7 +293,38 @@ graph LR
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Deployment (Production)
+
+Sistem ini sudah di-deploy dan dapat diakses publik.
+
+### 🌐 Live URL
+- **Aplikasi Web**: https://iot.aquarise.my.id
+- **API Endpoint**: https://iot.aquarise.my.id/api/analyze
+- **ESP32 Code**: https://iot.aquarise.my.id/esp32-code.txt
+
+### 🏗️ Konfigurasi Server (VPS Linux)
+
+**1. Frontend (Caddy Static Hosting)**
+Build Vite di-serve langsung menggunakan Caddy Reverse Proxy dengan auto-SSL dari Cloudflare.
+
+**2. Backend (Bun + PM2)**
+Backend berjalan menggunakan runtime Bun yang super cepat dan dijaga tetap hidup oleh PM2.
+```bash
+pm2 start server.js --name iot-backend --interpreter bun
+pm2 save
+```
+
+**3. Cloudflare Workers (Gemini Proxy)**
+Karena Google Gemini API memblokir request dari IP Indonesia (Geo-restriction), request ke AI di-routing melalui Cloudflare Workers.
+```javascript
+// CF Worker URL
+GEMINI_PROXY_URL=https://gemini-proxy.yourname.workers.dev
+```
+Backend akan otomatis fallback ke local logic (Smart Fallback) jika API Key habis quota atau proxy mati.
+
+---
+
+## 💻 Local Development (Quick Start)
 
 ### Prasyarat
 - [Node.js](https://nodejs.org/) v18+ atau [Bun](https://bun.sh/) v1+
@@ -297,8 +334,8 @@ graph LR
 ### 1️⃣ Clone Repository
 
 ```bash
-git clone https://github.com/<username>/smart-aquarium-iot.git
-cd smart-aquarium-iot
+git clone https://github.com/feb027/TugasIoT.git
+cd TugasIoT
 ```
 
 ### 2️⃣ Setup Backend
