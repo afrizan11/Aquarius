@@ -54,7 +54,7 @@
 | 📡 **Terminal MQTT Live** | Visualisasi paket JSON mentah dari broker MQTT secara langsung |
 | 📋 **Event Logger** | Riwayat kronologis insiden, alarm, dan aksi pompa terstruktur |
 | 💾 **Export CSV** | Unduh data histori sensor ke format CSV untuk analisis lanjutan |
-| 🖥️ **Dual Mode Telemetri** | Mendukung data dari Hardware ESP32 asli (Real Mode) dan slider kontrol UI (Simulation Mode) |
+| 🖥️ **Simulasi Hardware & Telemetri** | Mendukung manipulasi data via slider kontrol UI yang menghasilkan pergerakan nilai (fluktuasi) menyerupai data sensor asli di dunia nyata |
 
 ---
 
@@ -90,7 +90,7 @@ graph TB
         AI[🤖 Google Gemini AI<br/>Predictive Analytics]
     end
 
-    S1 & S2 & S3 & S4 & S5 -->|ADC/1-Wire| MCU
+    S1 & S2 & S3 & S4 & S5 -.->|Simulated Data| MCU
     MCU -->|Failsafe Trigger| R & BZ
     MCU -->|Publish JSON| MQTT
     MQTT -->|WebSocket Stream| FE
@@ -148,9 +148,9 @@ sequenceDiagram
 
 ---
 
-## 🔌 Skema Hardware (Wiring Diagram)
+## 🔌 Skema Hardware Simulasi (Wiring Referensi)
 
-Jika Anda ingin merakit hardware fisik ESP32, ikuti skema koneksi pin (GPIO) berikut:
+Walaupun aplikasi ini berjalan menggunakan simulasi telemetri berfluktuasi tanpa perangkat fisik, berikut adalah referensi koneksi pin (GPIO) jika proyek ini diimplementasikan dengan *Real Hardware* ESP32:
 
 | Sensor / Modul | Pin ESP32 (Default) | Fungsi | Protokol Komunikasi |
 |:---|:---:|:---|:---:|
@@ -334,7 +334,7 @@ Sistem ini dirancang sebagai *Proof of Concept (PoC)* untuk kebutuhan akademik (
 3. **Data Transport:** Komunikasi antara Frontend dan Backend sudah dilindungi enkripsi **HTTPS/WSS** via Cloudflare/Caddy.
 
 > **⚠️ Batasan (Known Limitations):**
-> 1. **Public MQTT:** Komunikasi Telemetri dari ESP32 saat ini diasumsikan menggunakan broker publik (seperti `test.mosquitto.org`) pada port 1883 tanpa autentikasi TLS. Di *production* sesungguhnya, disarankan menggunakan private broker dengan autentikasi *username/password* dan TLS (Port 8883).
+> 1. **Data Berbasis Simulasi:** Seluruh telemetri yang dimunculkan merupakan data *mock* (dummy) yang dirancang agar menyerupai sensor asli. Tidak ada sensor maupun ESP32 fisik yang terhubung ke dalam sistem.
 > 2. **Tanpa Rate-Limiting:** Endpoint `/api/analyze` belum dilengkapi mekanisme *Rate Limiting*. Pengguna publik dapat menguras kuota gratis API Gemini jika melakukan *spam request*.
 
 ---
@@ -412,7 +412,7 @@ bun run dev          # atau: npm run dev
 ### 4️⃣ Buka Dashboard
 
 Akses **http://localhost:5173** di browser. 
-> ℹ️ **Catatan:** Dashboard secara default berjalan dalam mode **Simulasi (Mock Data)** sehingga Anda bisa mencoba berbagai skenario tanpa hardware fisik dengan menggeser slider. Untuk menyambungkan ke ESP32 fisik, klik toggle *"Real Hardware"* pada panel di sebelah kanan atas.
+> ℹ️ **Catatan:** Dashboard berjalan dalam mode **Simulasi Telemetri**. Anda bisa mencoba berbagai skenario ekosistem (Suhu tinggi, pH asam, dll) dengan menggeser slider pada Control Panel. Nilai data akan berfluktuasi secara otomatis (ditambah *noise* ±) agar menyerupai perilaku data sensor riil di lapangan.
 
 ```mermaid
 graph LR
