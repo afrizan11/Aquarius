@@ -97,7 +97,7 @@ graph TB
     FE -->|HTTPS POST| CF
     CF -->|Reverse Proxy| BE
     BE -->|Proxy Request| PROXY
-    PROXY -->|Forward (Bypass Geo)| AI
+    PROXY -->|Forward Bypass Geo| AI
     AI -->|JSON Response| PROXY
     PROXY -->|Forward Result| BE
     BE -->|Forward Result| FE
