@@ -82,7 +82,7 @@ graph TB
 
     subgraph "🖥️ Application Layer"
         FE[⚛️ React Dashboard<br/>Frontend]
-        BE[🟢 Bun Backend<br/>REST API (PM2)]
+        BE[🟢 Bun Backend<br/>REST API PM2]
         PROXY[🚀 CF Workers<br/>Gemini Proxy Bypass]
     end
 
